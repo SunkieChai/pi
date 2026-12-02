@@ -133,11 +133,24 @@ function readConfigFile(path: string, scope: "global" | "project", state: McpCon
 /**
  * Load global and (when trusted) project MCP configuration. Disabled servers are included with
  * `enabled: false`, so they can be enabled again.
+ *
+ * [lychee] `projectConfigPath` names the project config file explicitly, bypassing the trusted
+ * gate on `<cwd>/.pi/mcp.json`: lychee isolates itself from `.pi/**` and trusts its own
+ * `.lychee/mcp.json` instead. The override semantics of project entries are unchanged.
  */
-export function loadMcpConfig(options: { agentDir: string; cwd: string; projectTrusted: boolean }): LoadedMcpConfig {
+export function loadMcpConfig(options: {
+	agentDir: string;
+	cwd: string;
+	projectTrusted: boolean;
+	/** [lychee] Explicit project `mcp.json` path, read as project scope regardless of `projectTrusted`. */
+	projectConfigPath?: string;
+}): LoadedMcpConfig {
 	const state: McpConfigState = { servers: new Map(), errors: [] };
 	readConfigFile(join(options.agentDir, "mcp.json"), "global", state);
-	const projectConfig = options.projectTrusted ? join(options.cwd, CONFIG_DIR_NAME, "mcp.json") : undefined;
+	// [lychee] An explicit project config path wins over the trusted-gate default.
+	const projectConfig =
+		options.projectConfigPath ??
+		(options.projectTrusted ? join(options.cwd, CONFIG_DIR_NAME, "mcp.json") : undefined);
 	if (projectConfig) readConfigFile(projectConfig, "project", state);
 	return {
 		servers: [...state.servers.values()],

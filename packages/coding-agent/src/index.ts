@@ -1,7 +1,8 @@
 // Core session management
 
+// [lychee] MCP 管理面经包出口复用命名空间归一，避免与配置校验的冲突判断产生分叉。
+export { mcpNamespace } from "@earendil-works/pi-mcp";
 export { type Args, parseArgs } from "./cli/args.ts";
-
 // Config paths
 export {
 	CONFIG_DIR_NAME,
@@ -222,6 +223,14 @@ export {
 // Footer data provider (git branch + extension statuses - data not otherwise available to extensions)
 export type { ReadonlyFooterDataProvider } from "./core/footer-data-provider.ts";
 export type { RegisteredMcpServer } from "./core/mcp-servers.ts";
+// [lychee] MCP 配置校验、exposure 判定与资源工具常量供管理面及审批链复用。
+export {
+	getMcpToolExposure,
+	LIST_MCP_RESOURCE_TEMPLATES_TOOL,
+	LIST_MCP_RESOURCES_TOOL,
+	READ_MCP_RESOURCE_TOOL,
+	validateMcpServerConfig,
+} from "./core/mcp-servers.ts";
 export { convertToLlm } from "./core/messages.ts";
 export { ModelRegistry } from "./core/model-registry.ts";
 export {
@@ -249,6 +258,8 @@ export type {
 	ResolvedResource,
 } from "./core/package-manager.ts";
 export { DefaultPackageManager } from "./core/package-manager.ts";
+// [lychee] MCP 探针复用环境变量与命令插值实现，与真实连接保持同一解析语义。
+export { resolveConfigValueOrThrow, resolveHeadersOrThrow } from "./core/resolve-config-value.ts";
 export type { ResourceCollision, ResourceDiagnostic, ResourceLoader } from "./core/resource-loader.ts";
 export { DefaultResourceLoader, loadProjectContextFiles } from "./core/resource-loader.ts";
 // SDK for programmatic usage
@@ -415,6 +426,17 @@ export {
 export { type CodemodeExtensionOptions, createCodemodeExtension } from "./extensions/codemode/index.ts";
 export type { CodemodeStoreEntryData, CodemodeToolDetails } from "./extensions/codemode/tool.ts";
 export type { LoadedMcpConfig, McpExposure, McpServerConfig, McpServerEntry } from "./extensions/mcp/config.ts";
+// [lychee] MCP 管理面复用 pi 配置读写与校验实现（禁止重写）：配置合并/覆盖语义、
+// mcp.json 原地编辑与条目校验全部经这些导出消费；导出走包出口是因为 exports 只暴露 "."。
+export {
+	addMcpServerConfig,
+	loadMcpConfig,
+	type McpHttpServerConfig,
+	type McpServerConfigPatch,
+	type McpStdioServerConfig,
+	removeMcpServerConfig,
+	updateMcpServerConfig,
+} from "./extensions/mcp/config.ts";
 export { createMcpExtension, type McpExtensionOptions, type McpTransportFactory } from "./extensions/mcp/index.ts";
 export { createToolSearchExtension } from "./extensions/tool-search/index.ts";
 // Main entry point
@@ -498,5 +520,8 @@ export { parseFrontmatter, stripFrontmatter } from "./utils/frontmatter.ts";
 export { convertToPng } from "./utils/image-convert.ts";
 export { formatDimensionNote, type ResizedImage, resizeImage } from "./utils/image-resize.ts";
 export { detectSupportedImageMimeTypeFromFile } from "./utils/mime.ts";
+// [lychee] 图像处理工具（extensions image/）复用 pi 的 photon 加载器：dev/bun compile
+// 双形态 WASM 路径补丁收敛在此一处，禁止扩展层自行 import photon-node。
+export { loadPhoton, type PhotonImageType } from "./utils/photon.ts";
 // Shell utilities
 export { getPowerShellConfig, getShellConfig } from "./utils/shell.ts";
